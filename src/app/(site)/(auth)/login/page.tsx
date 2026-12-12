@@ -5,11 +5,10 @@ import { PasswordInput } from '@/components/ui/PasswordInput'
 import { loginSchema } from '@/lib/schemas'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 
 function LoginForm(): React.JSX.Element {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const nextPath = searchParams.get('next') ?? '/account'
   const urlError = searchParams.get('error')
@@ -27,7 +26,7 @@ function LoginForm(): React.JSX.Element {
 
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
-        router.replace(safeNext)
+        window.location.assign(safeNext)
       }
     })
 
@@ -35,15 +34,14 @@ function LoginForm(): React.JSX.Element {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        router.replace(safeNext)
-        router.refresh()
+        window.location.assign(safeNext)
       }
     })
 
     return () => {
       subscription.unsubscribe()
     }
-  }, [nextPath, router])
+  }, [nextPath])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -69,8 +67,7 @@ function LoginForm(): React.JSX.Element {
       }
 
       const safeNext = nextPath.startsWith('/') ? nextPath : '/account'
-      router.push(safeNext)
-      router.refresh()
+      window.location.assign(safeNext)
     } catch {
       setError('Unable to sign in right now. Please try again.')
     } finally {
