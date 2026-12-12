@@ -1,7 +1,11 @@
+import { EngagementSection } from '@/components/engagement/EngagementSection'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/Button'
+import { getEngagementData } from '@/lib/engagement'
 import type { Metadata } from 'next'
 import Image from 'next/image'
+
+export const dynamic = 'force-dynamic'
 
 const purchaseUrl = '/buy'
 
@@ -33,7 +37,25 @@ export const metadata: Metadata = {
   },
 }
 
-export default function bookPage(): React.JSX.Element {
+export default async function bookPage(): Promise<React.JSX.Element> {
+  let engagement: Awaited<ReturnType<typeof getEngagementData>> = {
+    isAuthenticated: false,
+    currentUserId: null,
+    reactions: { like: 0, love: 0, insightful: 0, userReactions: [] },
+    comments: [],
+    reviews: [],
+  }
+
+  try {
+    engagement = await getEngagementData({
+      targetType: 'book',
+      targetId: 'muted-masculinity',
+      includeReviews: true,
+    })
+  } catch {
+    // Render gracefully if Supabase env vars are not yet configured
+  }
+
   return (
     <main id="main-content" className="flex-1 bg-zinc-100 pt-20 text-zinc-950">
       <section className="py-14 sm:py-20 lg:py-24">
@@ -177,11 +199,30 @@ export default function bookPage(): React.JSX.Element {
                   Buy Now
                 </Button>
 
+                <Button href="/audiobook" variant="outline" tone="light">
+                  Audiobook (Coming Soon)
+                </Button>
+
                 <Button href="/#gallery" variant="outline" tone="light">
                   More Books
                 </Button>
               </div>
             </div>
+          </div>
+
+          <div className="mt-16">
+            <EngagementSection
+              targetType="book"
+              targetId="muted-masculinity"
+              revalidateTarget="/book"
+              sharePath="/book"
+              isAuthenticated={engagement.isAuthenticated}
+              currentUserId={engagement.currentUserId}
+              reactions={engagement.reactions}
+              comments={engagement.comments}
+              reviews={engagement.reviews}
+              enableReviews
+            />
           </div>
         </Container>
       </section>

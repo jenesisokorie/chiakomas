@@ -3,6 +3,15 @@ import path from 'path'
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'fmevhmwnitvbgxofcpgy.supabase.co',
+        pathname: '/storage/v1/object/public/**',
+      },
+    ],
+  },
   turbopack: {
     root: path.join(__dirname),
   },

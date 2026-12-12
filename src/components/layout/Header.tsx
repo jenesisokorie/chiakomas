@@ -6,7 +6,14 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-type NavigationSection = 'home' | 'about' | 'gallery' | 'music' | 'contact'
+type NavigationSection =
+  | 'home'
+  | 'about'
+  | 'gallery'
+  | 'music'
+  | 'feed'
+  | 'contact'
+  | 'account'
 
 interface NavigationItem {
   label: string
@@ -19,7 +26,9 @@ const navigationItems: NavigationItem[] = [
   { label: 'About', href: '/#about', value: 'about' },
   { label: 'Gallery', href: '/#gallery', value: 'gallery' },
   { label: 'Music', href: '/#music', value: 'music' },
+  { label: 'Feed', href: '/feed', value: 'feed' },
   { label: 'Contact', href: '/#contact', value: 'contact' },
+  { label: 'Account', href: '/account', value: 'account' },
 ]
 
 const isNavigationSection = (value: string): value is NavigationSection => {
@@ -36,6 +45,20 @@ export function Header(): React.JSX.Element {
 
       if (isNavigationSection(hash)) {
         setActiveSection(hash)
+        return
+      }
+
+      if (pathname.startsWith('/feed')) {
+        setActiveSection('feed')
+        return
+      }
+
+      if (
+        pathname.startsWith('/account') ||
+        pathname.startsWith('/login') ||
+        pathname.startsWith('/signup')
+      ) {
+        setActiveSection('account')
         return
       }
 

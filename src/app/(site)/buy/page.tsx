@@ -1,5 +1,4 @@
 import { Container } from '@/components/layout/Container'
-import { Button } from '@/components/ui/Button'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -72,7 +71,35 @@ export default function BuyPage(): React.JSX.Element {
             <em>Muted Masculinity</em>.
           </p>
 
-          <div className="mt-12 flex flex-col gap-4">
+          <div className="mt-10 border border-zinc-200 bg-white p-6 text-left">
+            <p className="font-body text-xs font-semibold uppercase tracking-[0.22em] text-[#A95633]">
+              Direct From ChiAkomas.com
+            </p>
+            <h2 className="mt-1 font-heading text-3xl tracking-[0.04em] text-zinc-950">
+              Direct Editions & Audiobook
+            </h2>
+            <p className="mt-2 font-body text-sm leading-6 text-zinc-600">
+              Direct digital eBook downloads, signed physical copies, and
+              coin-unlocked audiobook chapters are launching soon with Stripe,
+              Apple Pay, Google Pay, and regional checkout support.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href="/audiobook"
+                className="inline-flex h-11 items-center border border-zinc-950 bg-zinc-950 px-5 font-body text-xs uppercase tracking-[0.16em] text-white transition-colors hover:border-[#A95633] hover:bg-[#A95633]"
+              >
+                Join Audiobook Waitlist
+              </Link>
+              <Link
+                href="/#contact"
+                className="inline-flex h-11 items-center border border-zinc-300 px-5 font-body text-xs uppercase tracking-[0.16em] text-zinc-800 transition-colors hover:border-[#A95633] hover:text-[#A95633]"
+              >
+                Request Signed Copy
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4">
             {purchaseOptions.map((option) => (
               <a
                 key={option.platform}
