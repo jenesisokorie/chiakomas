@@ -6,7 +6,7 @@ import { loginSchema } from '@/lib/schemas'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 
 function LoginForm(): React.JSX.Element {
   const router = useRouter()
@@ -20,6 +20,30 @@ function LoginForm(): React.JSX.Element {
     urlError ? 'Authentication failed or link expired. Please try again.' : null
   )
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    const supabase = createClient()
+    const safeNext = nextPath.startsWith('/') ? nextPath : '/account'
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        router.replace(safeNext)
+      }
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        router.replace(safeNext)
+        router.refresh()
+      }
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [nextPath, router])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

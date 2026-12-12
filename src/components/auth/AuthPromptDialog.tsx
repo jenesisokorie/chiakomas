@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import * as Dialog from '@radix-ui/react-dialog'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface AuthPromptDialogProps {
   open: boolean
@@ -27,6 +27,22 @@ export function AuthPromptDialog({
   const [error, setError] = useState<string | null>(null)
   const [signupSent, setSignupSent] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const supabase = createClient()
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        onOpenChange(false)
+        router.refresh()
+      }
+    })
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [open, onOpenChange, router])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

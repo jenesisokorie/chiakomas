@@ -1,6 +1,7 @@
 'use client'
 
 import { Container } from '@/components/layout/Container'
+import { createClient } from '@/lib/supabase/client'
 import * as Dialog from '@radix-ui/react-dialog'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -28,7 +29,6 @@ const navigationItems: NavigationItem[] = [
   { label: 'Music', href: '/#music', value: 'music' },
   { label: 'Feed', href: '/feed', value: 'feed' },
   { label: 'Contact', href: '/#contact', value: 'contact' },
-  { label: 'Account', href: '/account', value: 'account' },
 ]
 
 const isNavigationSection = (value: string): value is NavigationSection => {
@@ -38,6 +38,40 @@ const isNavigationSection = (value: string): value is NavigationSection => {
 export function Header(): React.JSX.Element {
   const pathname = usePathname()
   const [activeSection, setActiveSection] = useState<NavigationSection>('home')
+  const [signedInName, setSignedInName] = useState<string | null>(null)
+
+  useEffect(() => {
+    try {
+      const supabase = createClient()
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        if (user) {
+          const full = (user.user_metadata?.full_name as string | undefined)?.trim()
+          setSignedInName(full ? full.split(/\s+/)[0] : 'Account')
+        } else {
+          setSignedInName(null)
+        }
+      })
+
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          const full = (
+            session.user.user_metadata?.full_name as string | undefined
+          )?.trim()
+          setSignedInName(full ? full.split(/\s+/)[0] : 'Account')
+        } else {
+          setSignedInName(null)
+        }
+      })
+
+      return () => {
+        subscription.unsubscribe()
+      }
+    } catch {
+      return undefined
+    }
+  }, [])
 
   useEffect(() => {
     const updateActiveSection = (): void => {
@@ -107,6 +141,38 @@ export function Header(): React.JSX.Element {
                 {item.label}
               </Link>
             ))}
+
+            {signedInName ? (
+              <Link
+                href="/account"
+                aria-current={activeSection === 'account' ? 'page' : undefined}
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-medium uppercase tracking-[0.18em] transition-colors hover:border-[#A95633] hover:text-[#A95633] ${
+                  activeSection === 'account'
+                    ? 'border-[#A95633] text-[#A95633]'
+                    : 'border-zinc-300 text-zinc-950'
+                }`}
+                onClick={() => setActiveSection('account')}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-emerald-600"
+                />
+                {signedInName}
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                aria-current={activeSection === 'account' ? 'page' : undefined}
+                className={`text-sm font-medium uppercase tracking-[0.2em] transition-colors hover:text-[#A95633] ${
+                  activeSection === 'account'
+                    ? 'text-[#A95633]'
+                    : 'text-zinc-950'
+                }`}
+                onClick={() => setActiveSection('account')}
+              >
+                Sign In
+              </Link>
+            )}
           </nav>
 
           <Dialog.Root>
@@ -164,6 +230,30 @@ export function Header(): React.JSX.Element {
                       </Link>
                     </Dialog.Close>
                   ))}
+
+                  <Dialog.Close asChild>
+                    {signedInName ? (
+                      <Link
+                        href="/account"
+                        className="inline-flex items-center gap-2.5 text-lg font-medium uppercase tracking-[0.2em] text-zinc-950 transition-colors hover:text-[#A95633]"
+                        onClick={() => setActiveSection('account')}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 rounded-full bg-emerald-600"
+                        />
+                        {signedInName}
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/login"
+                        className="text-lg font-medium uppercase tracking-[0.2em] text-zinc-950 transition-colors hover:text-[#A95633]"
+                        onClick={() => setActiveSection('account')}
+                      >
+                        Sign In
+                      </Link>
+                    )}
+                  </Dialog.Close>
                 </nav>
               </Dialog.Content>
             </Dialog.Portal>
