@@ -5,9 +5,11 @@ import { PasswordInput } from '@/components/ui/PasswordInput'
 import { signupSchema } from '@/lib/schemas'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 export default function SignupPage(): React.JSX.Element {
+  const router = useRouter()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -29,7 +31,7 @@ export default function SignupPage(): React.JSX.Element {
     try {
       const supabase = createClient()
       const origin = window.location.origin
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: parsed.data.email,
         password: parsed.data.password,
         options: {
@@ -40,6 +42,12 @@ export default function SignupPage(): React.JSX.Element {
 
       if (signUpError) {
         setError(signUpError.message)
+        return
+      }
+
+      if (data.session) {
+        router.push('/account')
+        router.refresh()
         return
       }
 
