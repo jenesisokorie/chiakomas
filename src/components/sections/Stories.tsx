@@ -1,8 +1,9 @@
 import { StoryCard } from '@/components/cards/StoryCard'
 import { Container } from '@/components/layout/Container'
-import { stories } from '@/data/stories'
+import { getCatalogBooks } from '@/lib/catalog'
 
-export function Stories(): React.JSX.Element {
+export async function Stories(): Promise<React.JSX.Element> {
+  const stories = await getCatalogBooks()
   return (
     <section id="gallery" className="scroll-mt-20 bg-white py-32 text-zinc-950">
       <Container>

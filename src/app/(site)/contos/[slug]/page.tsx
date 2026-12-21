@@ -1,10 +1,15 @@
+import { EngagementSection } from '@/components/engagement/EngagementSection'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/Button'
-import { getStoryBySlug, stories } from '@/data/stories'
+import { stories } from '@/data/stories'
+import { getCatalogBookBySlug } from '@/lib/catalog'
+import { getEngagementData } from '@/lib/engagement'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+
+export const dynamic = 'force-dynamic'
 
 interface StoryPageProps {
   params: Promise<{
@@ -22,7 +27,7 @@ export async function generateMetadata({
   params,
 }: StoryPageProps): Promise<Metadata> {
   const { slug } = await params
-  const story = getStoryBySlug(slug)
+  const story = await getCatalogBookBySlug(slug)
 
   if (!story) {
     return {
@@ -60,10 +65,27 @@ export default async function StoryPage({
   params,
 }: StoryPageProps): Promise<React.JSX.Element> {
   const { slug } = await params
-  const story = getStoryBySlug(slug)
+  const story = await getCatalogBookBySlug(slug)
 
   if (!story) {
     notFound()
+  }
+
+  let engagement: Awaited<ReturnType<typeof getEngagementData>> = {
+    isAuthenticated: false,
+    currentUserId: null,
+    reactions: { like: 0, love: 0, insightful: 0, userReactions: [] },
+    comments: [],
+    reviews: [],
+  }
+  try {
+    engagement = await getEngagementData({
+      targetType: 'story',
+      targetId: story.slug,
+      includeReviews: true,
+    })
+  } catch {
+    // Graceful fallback
   }
 
   const paragraphs = story.content
@@ -135,6 +157,21 @@ export default async function StoryPage({
               </Button>
             </div>
           </footer>
+
+          <div className="mx-auto mt-16 max-w-4xl">
+            <EngagementSection
+              targetType="story"
+              targetId={story.slug}
+              revalidateTarget={`/contos/${story.slug}`}
+              sharePath={`/contos/${story.slug}`}
+              isAuthenticated={engagement.isAuthenticated}
+              currentUserId={engagement.currentUserId}
+              reactions={engagement.reactions}
+              comments={engagement.comments}
+              reviews={engagement.reviews}
+              enableReviews
+            />
+          </div>
         </Container>
       </article>
     </main>

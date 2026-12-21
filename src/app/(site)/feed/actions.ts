@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
 export async function postCommentAction(input: {
-  targetType: 'post' | 'book' | 'chapter'
+  targetType: 'post' | 'book' | 'chapter' | 'story' | 'music'
   targetId: string
   parentId?: string | null
   body: string
@@ -51,6 +51,8 @@ export async function postCommentAction(input: {
   }
 
   await awardBadge(user.id, 'first-comment')
+  if (input.targetType === 'story') await awardBadge(user.id, 'story-reader')
+  if (input.targetType === 'music') await awardBadge(user.id, 'music-reviewer')
   await checkConversationStarterBadge(user.id)
 
   revalidatePath(input.revalidateTarget)
@@ -58,7 +60,7 @@ export async function postCommentAction(input: {
 }
 
 export async function toggleReactionAction(input: {
-  targetType: 'post' | 'book' | 'comment' | 'review' | 'chapter'
+  targetType: 'post' | 'book' | 'comment' | 'review' | 'chapter' | 'story' | 'music'
   targetId: string
   reactionType: 'like' | 'love' | 'insightful'
   revalidateTarget: string
@@ -104,7 +106,7 @@ export async function toggleReactionAction(input: {
 }
 
 export async function submitReviewAction(input: {
-  targetType: 'book' | 'audiobook' | 'post'
+  targetType: 'book' | 'audiobook' | 'post' | 'story' | 'music'
   targetId: string
   rating: number
   title?: string
@@ -149,6 +151,8 @@ export async function submitReviewAction(input: {
   if (error) return { error: error.message }
 
   await awardBadge(user.id, 'book-reviewer')
+  if (input.targetType === 'story') await awardBadge(user.id, 'story-reader')
+  if (input.targetType === 'music') await awardBadge(user.id, 'music-reviewer')
   revalidatePath(input.revalidateTarget)
   return {}
 }

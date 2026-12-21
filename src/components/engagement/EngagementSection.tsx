@@ -18,7 +18,7 @@ import type {
 import { useState, useTransition } from 'react'
 
 interface EngagementSectionProps {
-  targetType: 'post' | 'book' | 'chapter'
+  targetType: 'post' | 'book' | 'chapter' | 'story' | 'music'
   targetId: string
   revalidateTarget: string
   sharePath: string

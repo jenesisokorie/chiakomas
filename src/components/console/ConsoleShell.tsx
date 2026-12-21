@@ -34,6 +34,8 @@ export function ConsoleShell({
   const links: NavLink[] = [
     { href: '/console', label: 'Overview', visible: true },
     { href: '/console/users', label: 'Users & Roles', visible: canManageUsers(role) },
+    { href: '/console/catalog', label: 'Catalog', visible: canManageUsers(role) },
+    { href: '/console/badges', label: 'Badges', visible: canManageUsers(role) },
     {
       href: '/console/posts',
       label: canReviewPosts(role) ? 'Posts & Review' : 'Posts Studio',

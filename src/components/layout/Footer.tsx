@@ -1,4 +1,5 @@
 import { Container } from '@/components/layout/Container'
+import Link from 'next/link'
 
 const currentYear = new Date().getFullYear()
 
@@ -39,6 +40,24 @@ export function Footer(): React.JSX.Element {
               © {currentYear} Chi Akomas. All rights reserved.
             </p>
           </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center justify-center gap-6 font-body text-xs uppercase tracking-[0.18em] text-zinc-300"
+          >
+            <Link href="/feed" className="hover:text-[#A95633]">
+              Feed
+            </Link>
+            <Link href="/book" className="hover:text-[#A95633]">
+              Book
+            </Link>
+            <Link href="/audiobook" className="hover:text-[#A95633]">
+              Audiobook
+            </Link>
+            <Link href="/account" className="hover:text-[#A95633]">
+              Account
+            </Link>
+          </nav>
 
           <nav aria-label="Social links">
             <ul className="flex items-center gap-4">

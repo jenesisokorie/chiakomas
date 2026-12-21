@@ -1,8 +1,9 @@
 import { MusicCard } from '@/components/cards/MusicCard'
 import { Container } from '@/components/layout/Container'
-import { musicTracks } from '@/data/music'
+import { getCatalogMusic } from '@/lib/catalog'
 
-export function Music(): React.JSX.Element {
+export async function Music(): Promise<React.JSX.Element> {
+  const musicTracks = await getCatalogMusic()
   return (
     <section id="music" className="scroll-mt-20 bg-zinc-50 py-32 text-zinc-950">
       <Container>

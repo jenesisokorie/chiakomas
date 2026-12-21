@@ -30,7 +30,7 @@ export interface ReactionSummary {
 }
 
 export async function getEngagementData(input: {
-  targetType: 'post' | 'book' | 'chapter'
+  targetType: 'post' | 'book' | 'chapter' | 'story' | 'music'
   targetId: string
   includeReviews?: boolean
 }) {
