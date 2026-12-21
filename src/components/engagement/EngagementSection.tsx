@@ -9,6 +9,7 @@ import {
   updateCommentAction,
 } from '@/app/(site)/feed/actions'
 import { AuthPromptDialog } from '@/components/auth/AuthPromptDialog'
+import { BadgeIconList } from '@/components/badges/BadgeIconList'
 import type {
   PublicComment,
   PublicReview,
@@ -287,14 +288,7 @@ export function EngagementSection({
                       <span className="font-body text-sm font-semibold text-zinc-950">
                         {rev.authorName}
                       </span>
-                      {rev.authorBadges.slice(0, 2).map((b) => (
-                        <span
-                          key={b}
-                          className="border border-[#A95633]/40 bg-white px-2 py-0.5 font-body text-[10px] uppercase tracking-[0.12em] text-[#A95633]"
-                        >
-                          {b}
-                        </span>
-                      ))}
+                      <BadgeIconList badges={rev.authorBadges} />
                     </div>
                     <span className="font-body text-sm text-[#A95633]">
                       {'★'.repeat(rev.rating)}
@@ -388,14 +382,7 @@ export function EngagementSection({
                       <span className="font-body text-sm font-semibold text-zinc-950">
                         {comment.authorName}
                       </span>
-                      {comment.authorBadges.slice(0, 2).map((b) => (
-                        <span
-                          key={b}
-                          className="border border-[#A95633]/40 bg-white px-2 py-0.5 font-body text-[10px] uppercase tracking-[0.12em] text-[#A95633]"
-                        >
-                          {b}
-                        </span>
-                      ))}
+                      <BadgeIconList badges={comment.authorBadges} />
                     </div>
                     <span className="font-body text-xs text-zinc-500">
                       {new Date(comment.created_at).toLocaleDateString()}
@@ -546,9 +533,12 @@ export function EngagementSection({
                           className="scroll-mt-28 bg-white p-3 target:ring-2 target:ring-[#A95633]/30"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-body text-xs font-semibold text-zinc-950">
-                              {reply.authorName}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-body text-xs font-semibold text-zinc-950">
+                                {reply.authorName}
+                              </span>
+                              <BadgeIconList badges={reply.authorBadges} />
+                            </div>
                             <span className="font-body text-[11px] text-zinc-500">
                               {new Date(reply.created_at).toLocaleDateString()}
                             </span>

@@ -168,6 +168,7 @@ export async function updatePostAction(input: {
   status?: PostStatus
   removedMediaIds?: string[]
   addedMedia?: MediaPayload[]
+  mediaUpdates?: Array<{ id: string; caption?: string; sort_order: number }>
 }): Promise<{ error?: string }> {
   try {
     const supabase = await createClient()
@@ -259,6 +260,19 @@ export async function updatePostAction(input: {
         .from('post_media')
         .insert(rows)
       if (addMediaError) return { error: addMediaError.message }
+    }
+
+    // Update captions & sort order for existing media
+    for (const item of input.mediaUpdates ?? []) {
+      if (removedSet.has(item.id)) continue
+      await client
+        .from('post_media')
+        .update({
+          caption: item.caption?.trim() || null,
+          sort_order: item.sort_order,
+        })
+        .eq('id', item.id)
+        .eq('post_id', input.postId)
     }
 
     const nextStatus =

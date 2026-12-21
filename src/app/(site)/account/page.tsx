@@ -1,5 +1,10 @@
 import { AccountSettingsForm } from '@/components/account/AccountSettingsForm'
+import {
+  BadgeIconList,
+  type BadgeInfo,
+} from '@/components/badges/BadgeIconList'
 import { Container } from '@/components/layout/Container'
+import { InstallAppButton } from '@/components/pwa/InstallAppButton'
 import { isStaffRole } from '@/lib/rbac'
 import { createClient } from '@/lib/supabase/server'
 import type { Badge, Profile } from '@/types/database'
@@ -46,10 +51,11 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
   }
 
   const coins = walletData?.balance ?? 0
-  const earnedBadges =
-    (badgeRows ?? [])
-      .map((row) => row.badges as unknown as Badge | null)
-      .filter((b): b is Badge => Boolean(b)) ?? []
+  const earnedBadges: BadgeInfo[] = (badgeRows ?? []).flatMap((row) => {
+    const b = row.badges as unknown as Badge | null
+    if (!b) return []
+    return [{ ...b, awardedAt: row.awarded_at as string }]
+  })
 
   return (
     <main
@@ -58,13 +64,23 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
     >
       <Container>
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-6">
-          <div>
-            <p className="font-body text-xs font-semibold uppercase tracking-[0.28em] text-[#A95633]">
-              Member Account
-            </p>
-            <h1 className="mt-2 font-heading text-5xl tracking-[0.05em] text-zinc-950 sm:text-6xl">
-              {profile.full_name || profile.email}
-            </h1>
+          <div className="flex items-center gap-4">
+            {profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatar_url}
+                alt={profile.full_name || profile.email}
+                className="h-16 w-16 rounded-full border border-zinc-300 object-cover"
+              />
+            ) : null}
+            <div>
+              <p className="font-body text-xs font-semibold uppercase tracking-[0.28em] text-[#A95633]">
+                Member Account
+              </p>
+              <h1 className="mt-2 font-heading text-5xl tracking-[0.05em] text-zinc-950 sm:text-6xl">
+                {profile.full_name || profile.email}
+              </h1>
+            </div>
             <div className="mt-2 flex flex-wrap items-center gap-3 font-body text-sm text-zinc-600">
               <span className="border border-zinc-300 bg-white px-2.5 py-0.5 text-xs uppercase tracking-[0.15em] text-zinc-800">
                 Role: {profile.role}
@@ -75,14 +91,17 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
             </div>
           </div>
 
-          {isStaffRole(profile.role) ? (
-            <Link
-              href="/console"
-              className="inline-flex h-11 items-center border border-zinc-950 bg-zinc-950 px-6 font-body text-xs uppercase tracking-[0.18em] text-white transition-colors hover:border-[#A95633] hover:bg-[#A95633]"
-            >
-              Open Workspace Console
-            </Link>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-3">
+            <InstallAppButton />
+            {isStaffRole(profile.role) ? (
+              <Link
+                href="/console"
+                className="inline-flex h-11 items-center border border-zinc-950 bg-zinc-950 px-6 font-body text-xs uppercase tracking-[0.18em] text-white transition-colors hover:border-[#A95633] hover:bg-[#A95633]"
+              >
+                Open Workspace Console
+              </Link>
+            ) : null}
+          </div>
         </div>
 
         <section className="mb-10 border border-zinc-200 bg-white p-6 sm:p-8">
@@ -95,20 +114,11 @@ export default async function AccountPage(): Promise<React.JSX.Element> {
               Masculinity, or join the audiobook waitlist to earn badges.
             </p>
           ) : (
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {earnedBadges.map((badge) => (
-                <div
-                  key={badge.id}
-                  className="border border-zinc-200 bg-zinc-50 p-4"
-                >
-                  <p className="font-body text-xs font-semibold uppercase tracking-[0.16em] text-[#A95633]">
-                    {badge.name}
-                  </p>
-                  <p className="mt-1 font-body text-sm text-zinc-700">
-                    {badge.description}
-                  </p>
-                </div>
-              ))}
+            <div className="mt-5">
+              <p className="mb-3 font-body text-xs text-zinc-500">
+                Click any badge icon to view its details.
+              </p>
+              <BadgeIconList badges={earnedBadges} size="md" />
             </div>
           )}
         </section>

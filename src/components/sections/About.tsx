@@ -1,6 +1,5 @@
 import { Container } from '@/components/layout/Container'
 import Image from 'next/image'
-import Link from 'next/link'
 
 export function About(): React.JSX.Element {
   return (

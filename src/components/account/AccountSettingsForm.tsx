@@ -23,6 +23,8 @@ export function AccountSettingsForm({
   const [fullName, setFullName] = useState(profile.full_name ?? '')
   const [username, setUsername] = useState(profile.username ?? '')
   const [bio, setBio] = useState(profile.bio ?? '')
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? '')
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const [profileMsg, setProfileMsg] = useState<{
     type: 'ok' | 'err'
     text: string
@@ -43,6 +45,53 @@ export function AccountSettingsForm({
     text: string
   } | null>(null)
   const [savingPassword, setSavingPassword] = useState(false)
+
+  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setProfileMsg({ type: 'err', text: 'Please select an image file.' })
+      return
+    }
+    setProfileMsg(null)
+    setUploadingAvatar(true)
+    try {
+      const supabase = createClient()
+      const ext = file.name.split('.').pop() || 'png'
+      const path = `${profile.id}/avatar-${Date.now()}.${ext}`
+      const { error: uploadErr } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { upsert: true })
+
+      if (uploadErr) {
+        setProfileMsg({ type: 'err', text: uploadErr.message })
+        return
+      }
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('avatars').getPublicUrl(path)
+
+      const { error: updateErr } = await supabase
+        .from('profiles')
+        .update({ avatar_url: publicUrl })
+        .eq('id', profile.id)
+
+      if (updateErr) {
+        setProfileMsg({ type: 'err', text: updateErr.message })
+        return
+      }
+
+      setAvatarUrl(publicUrl)
+      setProfileMsg({ type: 'ok', text: 'Avatar updated.' })
+      router.refresh()
+    } catch {
+      setProfileMsg({ type: 'err', text: 'Failed to upload avatar.' })
+    } finally {
+      setUploadingAvatar(false)
+      e.target.value = ''
+    }
+  }
 
   async function handleProfileSave(e: React.FormEvent) {
     e.preventDefault()
@@ -175,6 +224,38 @@ export function AccountSettingsForm({
         <h2 className="font-heading text-3xl tracking-[0.06em] text-zinc-950">
           Profile Details
         </h2>
+
+        <div className="mt-5 flex flex-wrap items-center gap-5 border-b border-zinc-100 pb-6">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarUrl}
+              alt={fullName || 'Profile avatar'}
+              className="h-16 w-16 rounded-full border border-zinc-200 object-cover"
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-zinc-300 bg-zinc-100 font-heading text-2xl text-zinc-700">
+              {(fullName || profile.email).slice(0, 1).toUpperCase()}
+            </div>
+          )}
+          <div>
+            <label
+              htmlFor="avatarUpload"
+              className="inline-flex h-10 cursor-pointer items-center border border-zinc-300 bg-white px-4 font-body text-xs uppercase tracking-[0.16em] text-zinc-800 hover:border-[#A95633] hover:text-[#A95633]"
+            >
+              {uploadingAvatar ? 'Uploading...' : 'Upload Avatar'}
+            </label>
+            <input
+              id="avatarUpload"
+              type="file"
+              accept="image/*"
+              disabled={uploadingAvatar}
+              onChange={handleAvatarUpload}
+              className="sr-only"
+            />
+          </div>
+        </div>
+
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label

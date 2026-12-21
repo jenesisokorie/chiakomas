@@ -14,7 +14,22 @@ export const metadata: Metadata = {
     'Articles, reflections, videos, and community updates from Chi Akomas.',
 }
 
-export default async function FeedPage(): Promise<React.JSX.Element> {
+const PAGE_SIZE = 10
+
+interface FeedPageProps {
+  searchParams: Promise<{ q?: string; page?: string }>
+}
+
+export default async function FeedPage({
+  searchParams,
+}: FeedPageProps): Promise<React.JSX.Element> {
+  const { q = '', page = '1' } = await searchParams
+  const searchQuery = q.trim()
+  const currentPage = Math.max(1, Number.parseInt(page, 10) || 1)
+  const from = (currentPage - 1) * PAGE_SIZE
+  const to = from + PAGE_SIZE - 1
+
+  let totalCount = 0
   let posts: Array<{
     id: string
     slug: string
@@ -28,20 +43,31 @@ export default async function FeedPage(): Promise<React.JSX.Element> {
 
   try {
     const supabase = await createClient()
-    const { data } = await supabase
+    let query = supabase
       .from('posts')
       .select(
-        'id, slug, title, excerpt, published_at, created_at, author:profiles!posts_author_id_fkey(full_name), post_media(id, media_type, public_url, caption, sort_order)'
+        'id, slug, title, excerpt, published_at, created_at, author:profiles!posts_author_id_fkey(full_name), post_media(id, media_type, public_url, caption, sort_order)',
+        { count: 'exact' }
       )
       .eq('status', 'published')
-      .order('published_at', { ascending: false, nullsFirst: false })
-      .limit(30)
 
-    posts =
-      (data as unknown as typeof posts) ?? []
+    if (searchQuery) {
+      const safe = searchQuery.replace(/[,%()]/g, ' ')
+      query = query.or(`title.ilike.%${safe}%,excerpt.ilike.%${safe}%`)
+    }
+
+    const { data, count } = await query
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .range(from, to)
+
+    posts = (data as unknown as typeof posts) ?? []
+    totalCount = count ?? 0
   } catch {
     posts = []
+    totalCount = 0
   }
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
 
   return (
     <main
@@ -49,17 +75,37 @@ export default async function FeedPage(): Promise<React.JSX.Element> {
       className="min-h-screen bg-zinc-100 pt-28 pb-24 text-zinc-950"
     >
       <Container>
-        <div className="mb-12 border-b border-zinc-200 pb-6">
-          <p className="font-body text-xs font-semibold uppercase tracking-[0.3em] text-[#A95633]">
-            Journal & Updates
-          </p>
-          <h1 className="mt-2 font-heading text-5xl tracking-[0.05em] text-zinc-950 sm:text-6xl">
-            Community Feed
-          </h1>
-          <p className="mt-2 max-w-2xl font-body text-base text-zinc-600">
-            Stories, reflections, and media on masculinity, purpose, and
-            faith. Everyone can read—sign in to react, comment, and earn badges.
-          </p>
+        <div className="mb-12 flex flex-col gap-6 border-b border-zinc-200 pb-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-body text-xs font-semibold uppercase tracking-[0.3em] text-[#A95633]">
+              Journal & Updates
+            </p>
+            <h1 className="mt-2 font-heading text-5xl tracking-[0.05em] text-zinc-950 sm:text-6xl">
+              Community Feed
+            </h1>
+            <p className="mt-2 max-w-2xl font-body text-base text-zinc-600">
+              Stories, reflections, and media on masculinity, purpose, and
+              faith. Everyone can read—sign in to react, comment, and earn
+              badges.
+            </p>
+          </div>
+
+          <form action="/feed" method="get" className="flex w-full gap-2 md:w-auto">
+            <input
+              type="search"
+              name="q"
+              defaultValue={searchQuery}
+              placeholder="Search feed..."
+              aria-label="Search feed posts"
+              className="h-11 w-full border border-zinc-300 bg-white px-3 font-body text-sm focus:border-[#A95633] focus:outline-none md:w-64"
+            />
+            <button
+              type="submit"
+              className="h-11 shrink-0 border border-zinc-950 bg-zinc-950 px-5 font-body text-xs uppercase tracking-[0.16em] text-white hover:border-[#A95633] hover:bg-[#A95633]"
+            >
+              Search
+            </button>
+          </form>
         </div>
 
         {posts.length === 0 ? (
@@ -147,6 +193,45 @@ export default async function FeedPage(): Promise<React.JSX.Element> {
             })}
           </div>
         )}
+
+        {totalPages > 1 ? (
+          <nav
+            aria-label="Feed pagination"
+            className="mt-12 flex items-center justify-between border-t border-zinc-200 pt-6 font-body text-xs uppercase tracking-[0.16em]"
+          >
+            {currentPage > 1 ? (
+              <Link
+                href={`/feed?${new URLSearchParams({
+                  ...(searchQuery ? { q: searchQuery } : {}),
+                  page: String(currentPage - 1),
+                }).toString()}`}
+                className="inline-flex h-10 items-center border border-zinc-300 bg-white px-4 text-zinc-800 hover:border-[#A95633] hover:text-[#A95633]"
+              >
+                ← Previous
+              </Link>
+            ) : (
+              <span />
+            )}
+
+            <span className="text-zinc-500">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            {currentPage < totalPages ? (
+              <Link
+                href={`/feed?${new URLSearchParams({
+                  ...(searchQuery ? { q: searchQuery } : {}),
+                  page: String(currentPage + 1),
+                }).toString()}`}
+                className="inline-flex h-10 items-center border border-zinc-300 bg-white px-4 text-zinc-800 hover:border-[#A95633] hover:text-[#A95633]"
+              >
+                Next →
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        ) : null}
       </Container>
     </main>
   )

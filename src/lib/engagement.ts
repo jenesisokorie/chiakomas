@@ -1,3 +1,4 @@
+import type { BadgeInfo } from '@/components/badges/BadgeIconList'
 import { createClient } from '@/lib/supabase/server'
 
 export interface PublicComment {
@@ -7,7 +8,7 @@ export interface PublicComment {
   body: string
   created_at: string
   authorName: string
-  authorBadges: string[]
+  authorBadges: BadgeInfo[]
 }
 
 export interface PublicReview {
@@ -18,7 +19,7 @@ export interface PublicReview {
   body: string | null
   created_at: string
   authorName: string
-  authorBadges: string[]
+  authorBadges: BadgeInfo[]
 }
 
 export interface ReactionSummary {
@@ -77,19 +78,28 @@ export async function getEngagementData(input: {
     ])
   )
 
-  const badgeMap = new Map<string, string[]>()
+  const badgeMap = new Map<string, BadgeInfo[]>()
   if (userIds.length > 0) {
     const { data: ubRows } = await supabase
       .from('user_badges')
-      .select('user_id, badges(name)')
+      .select('user_id, awarded_at, badges(id, slug, name, description, icon)')
       .in('user_id', userIds)
 
     for (const row of ubRows ?? []) {
       const uid = row.user_id as string
-      const badgeName = (row.badges as unknown as { name: string } | null)?.name
-      if (badgeName) {
+      const badge = row.badges as unknown as {
+        id: string
+        slug: string
+        name: string
+        description: string
+        icon: string
+      } | null
+      if (badge) {
         const list = badgeMap.get(uid) ?? []
-        list.push(badgeName)
+        list.push({
+          ...badge,
+          awardedAt: row.awarded_at as string,
+        })
         badgeMap.set(uid, list)
       }
     }

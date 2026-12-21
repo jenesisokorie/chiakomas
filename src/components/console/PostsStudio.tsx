@@ -554,7 +554,7 @@ export function PostsStudio({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {editExistingMedia
                       .filter((m) => !removedMediaIds.includes(m.id))
-                      .map((m) => (
+                      .map((m, visibleIdx, visibleArr) => (
                         <div
                           key={m.id}
                           className="overflow-hidden border border-zinc-200 bg-zinc-50"
@@ -574,19 +574,76 @@ export function PostsStudio({
                               className="h-auto w-full"
                             />
                           )}
-                          <div className="flex items-center justify-between px-3 py-2 font-body text-xs">
-                            <span className="uppercase text-zinc-500">
-                              {m.media_type}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setRemovedMediaIds((prev) => [...prev, m.id])
-                              }
-                              className="font-semibold text-red-700 hover:underline"
-                            >
-                              Remove
-                            </button>
+                          <div className="space-y-2 p-3 font-body text-xs">
+                            <input
+                              type="text"
+                              value={m.caption ?? ''}
+                              onChange={(e) => {
+                                const val = e.target.value
+                                setEditExistingMedia((prev) =>
+                                  prev.map((item) =>
+                                    item.id === m.id
+                                      ? { ...item, caption: val }
+                                      : item
+                                  )
+                                )
+                              }}
+                              placeholder="Caption (optional)"
+                              className="h-9 w-full border border-zinc-300 bg-white px-2.5 text-xs focus:border-[#A95633] focus:outline-none"
+                            />
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={visibleIdx === 0}
+                                  onClick={() => {
+                                    const prevId = visibleArr[visibleIdx - 1]?.id
+                                    if (!prevId) return
+                                    setEditExistingMedia((prev) => {
+                                      const copy = [...prev]
+                                      const a = copy.findIndex((x) => x.id === m.id)
+                                      const b = copy.findIndex((x) => x.id === prevId)
+                                      if (a !== -1 && b !== -1) {
+                                        ;[copy[a], copy[b]] = [copy[b], copy[a]]
+                                      }
+                                      return copy
+                                    })
+                                  }}
+                                  className="border border-zinc-300 bg-white px-2 py-0.5 text-[11px] disabled:opacity-40"
+                                >
+                                  ↑
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={visibleIdx === visibleArr.length - 1}
+                                  onClick={() => {
+                                    const nextId = visibleArr[visibleIdx + 1]?.id
+                                    if (!nextId) return
+                                    setEditExistingMedia((prev) => {
+                                      const copy = [...prev]
+                                      const a = copy.findIndex((x) => x.id === m.id)
+                                      const b = copy.findIndex((x) => x.id === nextId)
+                                      if (a !== -1 && b !== -1) {
+                                        ;[copy[a], copy[b]] = [copy[b], copy[a]]
+                                      }
+                                      return copy
+                                    })
+                                  }}
+                                  className="border border-zinc-300 bg-white px-2 py-0.5 text-[11px] disabled:opacity-40"
+                                >
+                                  ↓
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRemovedMediaIds((prev) => [...prev, m.id])
+                                }
+                                className="font-semibold text-red-700 hover:underline"
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -687,6 +744,13 @@ export function PostsStudio({
                       setFeedback(null)
                       startTransition(async () => {
                         try {
+                          const mediaUpdates = editExistingMedia
+                            .filter((m) => !removedMediaIds.includes(m.id))
+                            .map((m, idx) => ({
+                              id: m.id,
+                              caption: m.caption ?? '',
+                              sort_order: idx,
+                            }))
                           const res = await updatePostAction({
                             postId: editingPostId,
                             title: editTitle,
@@ -695,6 +759,7 @@ export function PostsStudio({
                             status: isAdmin ? editStatus : undefined,
                             removedMediaIds,
                             addedMedia: editAddedMedia,
+                            mediaUpdates,
                           })
                           if (res.error) setFeedback(res.error)
                           else {
