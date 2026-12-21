@@ -18,8 +18,10 @@ export async function POST(request: Request) {
 
     // Send the email
     const data = await resend.emails.send({
-      from: 'Contact Form <onboarding@resend.dev>',
-      to: 'oneheartadis@gmail.com',
+      from:
+        process.env.RESEND_FROM_EMAIL ||
+        'Chi Akomas <official@chiakomas.com>',
+      to: process.env.CONTACT_TO_EMAIL || 'info@chiakomas.com',
       subject: `New message from ${name} on Chi Akomas Website`,
       replyTo: email,
       html: `
