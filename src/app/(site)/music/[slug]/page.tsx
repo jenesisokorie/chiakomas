@@ -1,8 +1,9 @@
 import { EngagementSection } from '@/components/engagement/EngagementSection'
 import { Container } from '@/components/layout/Container'
+import { LoopNavigator } from '@/components/navigation/LoopNavigator'
 import { Button } from '@/components/ui/Button'
 import { musicTracks } from '@/data/music'
-import { getCatalogMusicBySlug } from '@/lib/catalog'
+import { getCatalogMusic, getCatalogMusicBySlug } from '@/lib/catalog'
 import { getEngagementData } from '@/lib/engagement'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -47,9 +48,22 @@ export default async function MusicPage({
   params,
 }: MusicPageProps): Promise<React.JSX.Element> {
   const { slug } = await params
-  const track = await getCatalogMusicBySlug(slug)
+  const [allTracks, track] = await Promise.all([
+    getCatalogMusic(),
+    getCatalogMusicBySlug(slug),
+  ])
 
   if (!track) notFound()
+
+  const currentIndex = allTracks.findIndex((t) => t.slug === track.slug)
+  const prevTrack =
+    allTracks.length > 1 && currentIndex !== -1
+      ? allTracks[(currentIndex - 1 + allTracks.length) % allTracks.length]
+      : null
+  const nextTrack =
+    allTracks.length > 1 && currentIndex !== -1
+      ? allTracks[(currentIndex + 1) % allTracks.length]
+      : null
 
   let engagement: Awaited<ReturnType<typeof getEngagementData>> = {
     isAuthenticated: false,
@@ -82,7 +96,7 @@ export default async function MusicPage({
     url: `https://www.chiakomas.com/music/${track.slug}`,
   }
 
-  return (
+  const content = (
     <main className="flex-1 bg-zinc-100 pt-20 text-zinc-950">
       {/* Injecting the SEO JSON-LD */}
       <script
@@ -190,4 +204,21 @@ export default async function MusicPage({
       </article>
     </main>
   )
+
+  if (prevTrack && nextTrack) {
+    return (
+      <div className="bg-zinc-100">
+        <LoopNavigator
+          prevHref={`/music/${prevTrack.slug}`}
+          prevLabel={prevTrack.title}
+          nextHref={`/music/${nextTrack.slug}`}
+          nextLabel={nextTrack.title}
+        >
+          {content}
+        </LoopNavigator>
+      </div>
+    )
+  }
+
+  return content
 }

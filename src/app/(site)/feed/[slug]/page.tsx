@@ -1,6 +1,7 @@
 import { EngagementSection } from '@/components/engagement/EngagementSection'
 import { ShareButton } from '@/components/feed/ShareButton'
 import { Container } from '@/components/layout/Container'
+import { LoopNavigator } from '@/components/navigation/LoopNavigator'
 import { getEngagementData } from '@/lib/engagement'
 import { createClient } from '@/lib/supabase/server'
 import type { PostMedia } from '@/types/database'
@@ -61,18 +62,39 @@ export default async function FeedPostPage({
   const { slug } = await params
 
   const supabase = await createClient()
-  const { data: post } = await supabase
-    .from('posts')
-    .select(
-      'id, slug, title, excerpt, body, published_at, created_at, author:profiles!posts_author_id_fkey(full_name), post_media(id, media_type, public_url, caption, sort_order)'
-    )
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .maybeSingle()
+  const [{ data: post }, { data: allPosts }] = await Promise.all([
+    supabase
+      .from('posts')
+      .select(
+        'id, slug, title, excerpt, body, published_at, created_at, author:profiles!posts_author_id_fkey(full_name), post_media(id, media_type, public_url, caption, sort_order)'
+      )
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle(),
+    supabase
+      .from('posts')
+      .select('slug, title')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .limit(100),
+  ])
 
   if (!post) {
     notFound()
   }
+
+  const orderedPosts = allPosts ?? []
+  const currentIndex = orderedPosts.findIndex((p) => p.slug === post.slug)
+  const prevPost =
+    orderedPosts.length > 1 && currentIndex !== -1
+      ? orderedPosts[
+          (currentIndex - 1 + orderedPosts.length) % orderedPosts.length
+        ]
+      : null
+  const nextPost =
+    orderedPosts.length > 1 && currentIndex !== -1
+      ? orderedPosts[(currentIndex + 1) % orderedPosts.length]
+      : null
 
   const engagement = await getEngagementData({
     targetType: 'post',
@@ -87,10 +109,10 @@ export default async function FeedPostPage({
     (post.author as unknown as { full_name: string | null } | null)
       ?.full_name || 'Chi Akomas'
 
-  return (
+  const content = (
     <main
       id="main-content"
-      className="min-h-screen bg-zinc-100 pt-28 pb-24 text-zinc-950"
+      className="min-h-screen bg-zinc-100 pt-28 pb-16 text-zinc-950"
     >
       <Container>
         <div className="mx-auto max-w-3xl space-y-8">
@@ -172,4 +194,21 @@ export default async function FeedPostPage({
       </Container>
     </main>
   )
+
+  if (prevPost && nextPost) {
+    return (
+      <div className="bg-zinc-100">
+        <LoopNavigator
+          prevHref={`/feed/${prevPost.slug}`}
+          prevLabel={prevPost.title}
+          nextHref={`/feed/${nextPost.slug}`}
+          nextLabel={nextPost.title}
+        >
+          {content}
+        </LoopNavigator>
+      </div>
+    )
+  }
+
+  return content
 }

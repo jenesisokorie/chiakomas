@@ -1,8 +1,9 @@
 import { EngagementSection } from '@/components/engagement/EngagementSection'
 import { Container } from '@/components/layout/Container'
+import { LoopNavigator } from '@/components/navigation/LoopNavigator'
 import { Button } from '@/components/ui/Button'
 import { stories } from '@/data/stories'
-import { getCatalogBookBySlug } from '@/lib/catalog'
+import { getCatalogBookBySlug, getCatalogBooks } from '@/lib/catalog'
 import { getEngagementData } from '@/lib/engagement'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -65,11 +66,24 @@ export default async function StoryPage({
   params,
 }: StoryPageProps): Promise<React.JSX.Element> {
   const { slug } = await params
-  const story = await getCatalogBookBySlug(slug)
+  const [allBooks, story] = await Promise.all([
+    getCatalogBooks(),
+    getCatalogBookBySlug(slug),
+  ])
 
   if (!story) {
     notFound()
   }
+
+  const currentIndex = allBooks.findIndex((b) => b.slug === story.slug)
+  const prevBook =
+    allBooks.length > 1 && currentIndex !== -1
+      ? allBooks[(currentIndex - 1 + allBooks.length) % allBooks.length]
+      : null
+  const nextBook =
+    allBooks.length > 1 && currentIndex !== -1
+      ? allBooks[(currentIndex + 1) % allBooks.length]
+      : null
 
   let engagement: Awaited<ReturnType<typeof getEngagementData>> = {
     isAuthenticated: false,
@@ -94,7 +108,7 @@ export default async function StoryPage({
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
 
-  return (
+  const content = (
     <main className="flex-1 bg-zinc-100 pt-20 text-zinc-950">
       <article className="py-16 sm:py-20 lg:py-24">
         <Container>
@@ -176,4 +190,21 @@ export default async function StoryPage({
       </article>
     </main>
   )
+
+  if (prevBook && nextBook) {
+    return (
+      <div className="bg-zinc-100">
+        <LoopNavigator
+          prevHref={`/contos/${prevBook.slug}`}
+          prevLabel={prevBook.title}
+          nextHref={`/contos/${nextBook.slug}`}
+          nextLabel={nextBook.title}
+        >
+          {content}
+        </LoopNavigator>
+      </div>
+    )
+  }
+
+  return content
 }
