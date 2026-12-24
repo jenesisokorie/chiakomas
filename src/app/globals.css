@@ -35,3 +35,32 @@ body {
   outline: 3px solid #a95633;
   outline-offset: 4px;
 }
+
+@keyframes christmas-snowfall {
+  0% {
+    transform: translateY(-10vh) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(105vh) translateX(18px);
+    opacity: 0;
+  }
+}
+
+.christmas-snowflake {
+  animation-name: christmas-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snowflake {
+    display: none;
+  }
+}
