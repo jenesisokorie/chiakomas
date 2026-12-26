@@ -31,8 +31,12 @@ export async function generateMetadata({
 
     if (!post) return { title: 'Post Not Found' }
 
-    const media = (post.post_media as unknown as PostMedia[] | null) ?? []
-    const firstImage = media.find((m) => m.media_type === 'image')?.public_url
+    const media = (
+      (post.post_media as unknown as PostMedia[] | null) ?? []
+    ).sort((a, b) => a.sort_order - b.sort_order)
+    const firstImage =
+      media.find((m) => m.media_type === 'image')?.public_url ??
+      '/images/chi-akomas-cover.jpg'
 
     return {
       title: post.title,
@@ -42,13 +46,20 @@ export async function generateMetadata({
         description: post.excerpt || post.title,
         type: 'article',
         url: `/feed/${slug}`,
-        images: firstImage ? [{ url: firstImage }] : undefined,
+        images: [
+          {
+            url: firstImage,
+            width: 1200,
+            height: 630,
+            alt: post.title,
+          },
+        ],
       },
       twitter: {
         card: 'summary_large_image',
         title: post.title,
         description: post.excerpt || post.title,
-        images: firstImage ? [firstImage] : undefined,
+        images: [firstImage],
       },
     }
   } catch {
@@ -105,6 +116,7 @@ export default async function FeedPostPage({
   const media = (
     (post.post_media as unknown as PostMedia[] | null) ?? []
   ).sort((a, b) => a.sort_order - b.sort_order)
+  const leadImage = media.find((m) => m.media_type === 'image')?.public_url
   const authorName =
     (post.author as unknown as { full_name: string | null } | null)
       ?.full_name || 'Chi Akomas'
@@ -138,7 +150,11 @@ export default async function FeedPostPage({
                   ).toLocaleDateString()}
                 </span>
               </div>
-              <ShareButton path={`/feed/${post.slug}`} title={post.title} />
+              <ShareButton
+                path={`/feed/${post.slug}`}
+                title={post.title}
+                imageUrl={leadImage}
+              />
             </div>
           </div>
 
