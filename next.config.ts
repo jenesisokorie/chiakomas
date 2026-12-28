@@ -4,6 +4,7 @@ import path from 'path'
 const nextConfig: NextConfig = {
   devIndicators: false,
   htmlLimitedBots: /.*/,
+  serverExternalPackages: ['sharp'],
   images: {
     remotePatterns: [
       {
