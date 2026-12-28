@@ -14,10 +14,11 @@ const lora = Lora({
   variable: '--font-body',
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chiakomas.com'
+const rootCoverUrl = new URL('/images/chi-akomas-cover.jpg', siteUrl).toString()
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chiakomas.com'
-  ),
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'Chi Akomas — Writer',
     template: '%s | Chi Akomas',
@@ -29,11 +30,10 @@ export const metadata: Metadata = {
     description:
       'Discover Muted Masculity - Why men don’t speak up, an important addition to the increasing discussion about men’s mental and emotional well-being, a healthy definition of masculinity.',
     siteName: 'Chi Akomas',
+    url: siteUrl,
     images: [
       {
-        url: '/images/chi-akomas-cover.jpg',
-        width: 1200,
-        height: 630,
+        url: rootCoverUrl,
         alt: 'Chi Akomas, author of Muted Masculity',
       },
     ],
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: 'Chi Akomas — Writer',
     description:
       'Discover Muted Masculity - Why men don’t speak up, an important addition to the increasing discussion about men’s mental and emotional well-being, a healthy definition of masculinity.',
-    images: ['/images/chi-akomas-cover.jpg'],
+    images: [rootCoverUrl],
   },
 }
 

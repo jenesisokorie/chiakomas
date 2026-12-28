@@ -9,6 +9,11 @@ import Image from 'next/image'
 export const dynamic = 'force-dynamic'
 
 const purchaseUrl = '/buy'
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chiakomas.com'
+const bookCoverUrl = new URL(
+  '/images/muted-masculinity-cover.jpg',
+  siteUrl
+).toString()
 
 export const metadata: Metadata = {
   title: 'Muted Masculity',
@@ -20,22 +25,22 @@ export const metadata: Metadata = {
       'The debut book by Chi Akomas, Muted Masculity - Why men don’t speak up.',
     images: [
       {
-        url: '/images/muted-masculinity-cover.jpg',
-        width: 1200,
-        height: 630,
+        url: bookCoverUrl,
+        width: 459,
+        height: 616,
         alt: 'Cover of the book Muted Masculity, by Chi Akomas',
       },
     ],
     locale: 'en_US',
     type: 'book',
-    url: '/book',
+    url: new URL('/book', siteUrl).toString(),
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Muted Masculity — Chi Akomas',
     description:
       'Discover Muted Masculity - Why men don’t speak up. by Chi Akomas.',
-    images: ['/images/muted-masculinity-cover.jpg'],
+    images: [bookCoverUrl],
   },
 }
 

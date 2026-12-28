@@ -5,6 +5,7 @@ import { LoopNavigator } from '@/components/navigation/LoopNavigator'
 import { getEngagementData } from '@/lib/engagement'
 import { createClient } from '@/lib/supabase/server'
 import type { PostMedia } from '@/types/database'
+import { createClient as createPublicSupabase } from '@supabase/supabase-js'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -20,8 +21,15 @@ export async function generateMetadata({
   params,
 }: FeedPostPageProps): Promise<Metadata> {
   const { slug } = await params
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chiakomas.com'
+
   try {
-    const supabase = await createClient()
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    if (!url || !anonKey) return { title: 'Community Feed' }
+
+    const supabase = createPublicSupabase(url, anonKey)
     const { data: post } = await supabase
       .from('posts')
       .select('title, excerpt, post_media(media_type, public_url, sort_order)')
@@ -34,9 +42,11 @@ export async function generateMetadata({
     const media = (
       (post.post_media as unknown as PostMedia[] | null) ?? []
     ).sort((a, b) => a.sort_order - b.sort_order)
-    const firstImage =
+    const rawImage =
       media.find((m) => m.media_type === 'image')?.public_url ??
       '/images/chi-akomas-cover.jpg'
+    const imageUrl = new URL(rawImage, siteUrl).toString()
+    const postUrl = new URL(`/feed/${slug}`, siteUrl).toString()
 
     return {
       title: post.title,
@@ -45,10 +55,10 @@ export async function generateMetadata({
         title: post.title,
         description: post.excerpt || post.title,
         type: 'article',
-        url: `/feed/${slug}`,
+        url: postUrl,
         images: [
           {
-            url: firstImage,
+            url: imageUrl,
             alt: post.title,
           },
         ],
@@ -57,7 +67,7 @@ export async function generateMetadata({
         card: 'summary_large_image',
         title: post.title,
         description: post.excerpt || post.title,
-        images: [firstImage],
+        images: [imageUrl],
       },
     }
   } catch {

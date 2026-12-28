@@ -3,6 +3,7 @@ import path from 'path'
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: [
       {
