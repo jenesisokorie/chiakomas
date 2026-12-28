@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 const purchaseUrl = '/buy'
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chiakomas.com'
 const bookCoverUrl = new URL(
-  '/images/muted-masculinity-cover.jpg',
+  '/images/og/muted-masculinity-og.jpg',
   siteUrl
 ).toString()
 
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: bookCoverUrl,
-        width: 459,
-        height: 616,
+        width: 799,
+        height: 1200,
         alt: 'Cover of the book Muted Masculity, by Chi Akomas',
       },
     ],

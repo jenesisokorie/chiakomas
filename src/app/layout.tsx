@@ -15,7 +15,7 @@ const lora = Lora({
 })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chiakomas.com'
-const rootCoverUrl = new URL('/images/chi-akomas-cover.jpg', siteUrl).toString()
+const rootCoverUrl = new URL('/images/og/chi-akomas-og.jpg', siteUrl).toString()
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -34,6 +34,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: rootCoverUrl,
+        width: 862,
+        height: 1200,
         alt: 'Chi Akomas, author of Muted Masculity',
       },
     ],

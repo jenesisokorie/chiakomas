@@ -42,10 +42,10 @@ export async function generateMetadata({
     const media = (
       (post.post_media as unknown as PostMedia[] | null) ?? []
     ).sort((a, b) => a.sort_order - b.sort_order)
-    const rawImage =
-      media.find((m) => m.media_type === 'image')?.public_url ??
-      '/images/chi-akomas-cover.jpg'
-    const imageUrl = new URL(rawImage, siteUrl).toString()
+    const rawImage = media.find((m) => m.media_type === 'image')?.public_url
+    const imageUrl = rawImage
+      ? `${siteUrl.replace(/\/$/, '')}/_next/image?url=${encodeURIComponent(rawImage)}&w=1200&q=75`
+      : new URL('/images/og/chi-akomas-og.jpg', siteUrl).toString()
     const postUrl = new URL(`/feed/${slug}`, siteUrl).toString()
 
     return {
