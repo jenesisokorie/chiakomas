@@ -44,7 +44,7 @@ export async function generateMetadata({
     ).sort((a, b) => a.sort_order - b.sort_order)
     const rawImage = media.find((m) => m.media_type === 'image')?.public_url
     const imageUrl = rawImage
-      ? `${siteUrl.replace(/\/$/, '')}/_next/image?url=${encodeURIComponent(rawImage)}&w=1200&q=75`
+      ? new URL(rawImage, siteUrl).toString()
       : new URL('/images/og/chi-akomas-og.jpg', siteUrl).toString()
     const postUrl = new URL(`/feed/${slug}`, siteUrl).toString()
 
