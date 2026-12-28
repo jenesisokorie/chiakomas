@@ -1,4 +1,5 @@
 import { EngagementSection } from '@/components/engagement/EngagementSection'
+import { ShareButton } from '@/components/feed/ShareButton'
 import { Container } from '@/components/layout/Container'
 import { Button } from '@/components/ui/Button'
 import { getEngagementData } from '@/lib/engagement'
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     ],
     locale: 'en_US',
     type: 'book',
+    url: '/book',
   },
   twitter: {
     card: 'summary_large_image',
@@ -194,7 +196,7 @@ export default async function bookPage(): Promise<React.JSX.Element> {
                 </p>
               </div>
 
-              <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+              <div className="mt-10 flex flex-wrap items-center gap-4">
                 <Button href={purchaseUrl} tone="light">
                   Buy Now
                 </Button>
@@ -206,6 +208,11 @@ export default async function bookPage(): Promise<React.JSX.Element> {
                 <Button href="/#gallery" variant="outline" tone="light">
                   More Books
                 </Button>
+
+                <ShareButton
+                  path="/muted-masculinity"
+                  title="Muted Masculinity — Chi Akomas"
+                />
               </div>
             </div>
           </div>

@@ -49,8 +49,6 @@ export async function generateMetadata({
         images: [
           {
             url: firstImage,
-            width: 1200,
-            height: 630,
             alt: post.title,
           },
         ],
@@ -116,7 +114,6 @@ export default async function FeedPostPage({
   const media = (
     (post.post_media as unknown as PostMedia[] | null) ?? []
   ).sort((a, b) => a.sort_order - b.sort_order)
-  const leadImage = media.find((m) => m.media_type === 'image')?.public_url
   const authorName =
     (post.author as unknown as { full_name: string | null } | null)
       ?.full_name || 'Chi Akomas'
@@ -150,11 +147,7 @@ export default async function FeedPostPage({
                   ).toLocaleDateString()}
                 </span>
               </div>
-              <ShareButton
-                path={`/feed/${post.slug}`}
-                title={post.title}
-                imageUrl={leadImage}
-              />
+              <ShareButton path={`/feed/${post.slug}`} title={post.title} />
             </div>
           </div>
 

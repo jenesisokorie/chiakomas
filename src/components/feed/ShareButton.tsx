@@ -5,14 +5,12 @@ import { useState } from 'react'
 interface ShareButtonProps {
   path: string
   title: string
-  imageUrl?: string
   compact?: boolean
 }
 
 export function ShareButton({
   path,
   title,
-  imageUrl,
   compact = false,
 }: ShareButtonProps): React.JSX.Element {
   const [copied, setCopied] = useState(false)
@@ -25,25 +23,6 @@ export function ShareButton({
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
-        if (imageUrl && navigator.canShare) {
-          try {
-            const res = await fetch(imageUrl)
-            if (res.ok) {
-              const blob = await res.blob()
-              const ext = blob.type.split('/')[1] || 'jpg'
-              const file = new File([blob], `chiakomas-post.${ext}`, {
-                type: blob.type || 'image/jpeg',
-              })
-              if (navigator.canShare({ files: [file], title, url })) {
-                await navigator.share({ title, url, files: [file] })
-                return
-              }
-            }
-          } catch {
-            // Fall back to sharing title + url without file attachment
-          }
-        }
-
         await navigator.share({ title, url })
         return
       } catch {
