@@ -32,7 +32,7 @@ export async function generateMetadata({
     const supabase = createPublicSupabase(url, anonKey)
     const { data: post } = await supabase
       .from('posts')
-      .select('title, excerpt, post_media(media_type, public_url, sort_order)')
+      .select('title, excerpt')
       .eq('slug', slug)
       .eq('status', 'published')
       .maybeSingle()
@@ -40,7 +40,6 @@ export async function generateMetadata({
     if (!post) return { title: 'Post Not Found' }
 
     const ogImageUrl = new URL(`/og/feed/${slug}.jpg`, siteUrl).toString()
-    const postUrl = new URL(`/feed/${slug}`, siteUrl).toString()
 
     return {
       title: post.title,
@@ -49,7 +48,6 @@ export async function generateMetadata({
         title: post.title,
         description: post.excerpt || post.title,
         type: 'article',
-        url: postUrl,
         images: [
           {
             url: ogImageUrl,
@@ -152,11 +150,7 @@ export default async function FeedPostPage({
                   ).toLocaleDateString()}
                 </span>
               </div>
-              <ShareButton
-                path={`/feed/${post.slug}`}
-                title={post.title}
-                imageUrl={`/og/feed/${post.slug}.jpg`}
-              />
+              <ShareButton path={`/feed/${post.slug}`} title={post.title} />
             </div>
           </div>
 
