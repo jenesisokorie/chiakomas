@@ -39,13 +39,7 @@ export async function generateMetadata({
 
     if (!post) return { title: 'Post Not Found' }
 
-    const media = (
-      (post.post_media as unknown as PostMedia[] | null) ?? []
-    ).sort((a, b) => a.sort_order - b.sort_order)
-    const rawImage = media.find((m) => m.media_type === 'image')?.public_url
-    const imageUrl = rawImage
-      ? new URL(rawImage, siteUrl).toString()
-      : new URL('/images/og/chi-akomas-og.jpg', siteUrl).toString()
+    const ogImageUrl = new URL(`/og/feed/${slug}.jpg`, siteUrl).toString()
     const postUrl = new URL(`/feed/${slug}`, siteUrl).toString()
 
     return {
@@ -58,7 +52,7 @@ export async function generateMetadata({
         url: postUrl,
         images: [
           {
-            url: imageUrl,
+            url: ogImageUrl,
             alt: post.title,
           },
         ],
@@ -67,7 +61,7 @@ export async function generateMetadata({
         card: 'summary_large_image',
         title: post.title,
         description: post.excerpt || post.title,
-        images: [imageUrl],
+        images: [ogImageUrl],
       },
     }
   } catch {

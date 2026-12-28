@@ -30,7 +30,6 @@ export const metadata: Metadata = {
     description:
       'Discover Muted Masculity - Why men don’t speak up, an important addition to the increasing discussion about men’s mental and emotional well-being, a healthy definition of masculinity.',
     siteName: 'Chi Akomas',
-    url: siteUrl,
     images: [
       {
         url: rootCoverUrl,
