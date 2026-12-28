@@ -62,8 +62,8 @@ export async function GET(
 
   const optimized = await sharp(imageBuffer)
     .rotate()
-    .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 78, progressive: false })
+    .resize(900, 900, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 75, progressive: false })
     .toBuffer()
 
   return new NextResponse(new Uint8Array(optimized), {
