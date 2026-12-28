@@ -38,7 +38,9 @@ export async function GET(
 
       const rawImage = media.find((m) => m.media_type === 'image')?.public_url
       if (rawImage) {
-        const res = await fetch(rawImage)
+        const res = await fetch(rawImage, {
+          signal: AbortSignal.timeout(4500),
+        })
         if (res.ok) {
           const arr = await res.arrayBuffer()
           imageBuffer = Buffer.from(arr)
@@ -62,8 +64,8 @@ export async function GET(
 
   const optimized = await sharp(imageBuffer)
     .rotate()
-    .resize(900, 900, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 75, progressive: false })
+    .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 72, progressive: false })
     .toBuffer()
 
   return new NextResponse(new Uint8Array(optimized), {

@@ -53,6 +53,7 @@ export async function generateMetadata({
         images: [
           {
             url: ogImageUrl,
+            type: 'image/jpeg',
             alt: post.title,
           },
         ],
@@ -151,7 +152,11 @@ export default async function FeedPostPage({
                   ).toLocaleDateString()}
                 </span>
               </div>
-              <ShareButton path={`/feed/${post.slug}`} title={post.title} />
+              <ShareButton
+                path={`/feed/${post.slug}`}
+                title={post.title}
+                imageUrl={`/og/feed/${post.slug}.jpg`}
+              />
             </div>
           </div>
 

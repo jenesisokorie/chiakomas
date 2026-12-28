@@ -184,6 +184,7 @@ export default async function FeedPage({
                       <ShareButton
                         path={`/feed/${post.slug}`}
                         title={post.title}
+                        imageUrl={`/og/feed/${post.slug}.jpg`}
                         compact
                       />
                     </div>
