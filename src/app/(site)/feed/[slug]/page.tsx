@@ -3,6 +3,7 @@ import { ShareButton } from '@/components/feed/ShareButton'
 import { Container } from '@/components/layout/Container'
 import { LoopNavigator } from '@/components/navigation/LoopNavigator'
 import { getEngagementData } from '@/lib/engagement'
+import { getScaledImageDimensions } from '@/lib/image-dimensions'
 import { createClient } from '@/lib/supabase/server'
 import type { PostMedia } from '@/types/database'
 import { createClient as createPublicSupabase } from '@supabase/supabase-js'
@@ -32,12 +33,20 @@ export async function generateMetadata({
     const supabase = createPublicSupabase(url, anonKey)
     const { data: post } = await supabase
       .from('posts')
-      .select('title, excerpt')
+      .select('title, excerpt, post_media(media_type, public_url, sort_order)')
       .eq('slug', slug)
       .eq('status', 'published')
       .maybeSingle()
 
     if (!post) return { title: 'Post Not Found' }
+
+    const media = (
+      (post.post_media as unknown as PostMedia[] | null) ?? []
+    ).sort((a, b) => a.sort_order - b.sort_order)
+    const rawImage = media.find((m) => m.media_type === 'image')?.public_url
+    const dims = rawImage
+      ? await getScaledImageDimensions(rawImage, 800)
+      : { width: 862, height: 1200 }
 
     const ogImageUrl = new URL(`/og/feed/${slug}.jpg`, siteUrl).toString()
 
@@ -51,6 +60,7 @@ export async function generateMetadata({
         images: [
           {
             url: ogImageUrl,
+            ...(dims ? { width: dims.width, height: dims.height } : {}),
             type: 'image/jpeg',
             alt: post.title,
           },
